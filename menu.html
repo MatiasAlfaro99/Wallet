@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Alke Wallet</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" rel="stylesheet">
+    <link href="css/style.css" rel="stylesheet">
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark sticky-top py-3">
+        <div class="container">
+            <a class="navbar-brand" href="menu.html">ALKE<span>WALLET</span></a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-4 gap-2">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="menu.html">Dashboard</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="deposit.html">Depositar</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="sendmoney.html">Transferir</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="transactions.html">Historial</a>
+                    </li>
+                </ul>
+                <div class="d-flex align-items-center gap-3">
+                    <span class="text-white small d-none d-sm-inline"><i class="fa-solid fa-user me-2 text-secondary"></i><span id="user-name">Usuario</span></span>
+                    <a href="#" id="logout-btn" class="btn btn-outline-custom btn-sm">Cerrar Sesión</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container py-5">
+        <div class="row g-4">
+            <div class="col-lg-6">
+                <div class="card-custom p-4 h-100 d-flex flex-column justify-content-between">
+                    <div>
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <span class="text-secondary fw-semibold">Saldo Disponible</span>
+                            <i class="fa-solid fa-credit-card text-secondary fs-4"></i>
+                        </div>
+                        <h2 class="balance-display mb-0" id="balance-amount">$0</h2>
+                    </div>
+                    <div class="d-flex gap-3 mt-4">
+                        <a href="deposit.html" class="btn btn-primary-custom flex-fill"><i class="fa-solid fa-circle-plus me-2"></i>Depositar</a>
+                        <a href="sendmoney.html" class="btn btn-outline-custom flex-fill"><i class="fa-solid fa-paper-plane me-2"></i>Transferir</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="card-custom p-4 h-100">
+                    <h5 class="text-white mb-4">Acciones Rápidas</h5>
+                    <div class="row g-3">
+                        <div class="col-6">
+                            <a href="deposit.html" class="d-block card-custom p-3 text-center text-decoration-none">
+                                <i class="fa-solid fa-wallet text-success fs-3 mb-2"></i>
+                                <div class="text-white small font-semibold">Cargar Fondos</div>
+                            </a>
+                        </div>
+                        <div class="col-6">
+                            <a href="sendmoney.html" class="d-block card-custom p-3 text-center text-decoration-none">
+                                <i class="fa-solid fa-money-bill-transfer text-primary fs-3 mb-2"></i>
+                                <div class="text-white small font-semibold">Enviar Dinero</div>
+                            </a>
+                        </div>
+                        <div class="col-6">
+                            <a href="transactions.html" class="d-block card-custom p-3 text-center text-decoration-none">
+                                <i class="fa-solid fa-clock-rotate-left text-warning fs-3 mb-2"></i>
+                                <div class="text-white small font-semibold">Ver Historial</div>
+                            </a>
+                        </div>
+                        <div class="col-6">
+                            <a href="sendmoney.html" class="d-block card-custom p-3 text-center text-decoration-none">
+                                <i class="fa-solid fa-address-book text-secondary fs-3 mb-2"></i>
+                                <div class="text-white small font-semibold">Mis Contactos</div>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12">
+                <div class="card-custom p-4">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h5 class="text-white mb-0">Últimos Movimientos</h5>
+                        <a href="transactions.html" class="text-secondary small text-decoration-none">Ver Todo <i class="fa-solid fa-angle-right ms-1"></i></a>
+                    </div>
+                    <div id="recent-transactions-list"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="text-center">
+        <div class="container">
+            <p class="text-secondary mb-0">&copy; 2026 Alke Wallet. Todos los derechos reservados.</p>
+        </div>
+    </footer>
+
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
