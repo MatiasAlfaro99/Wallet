@@ -1,66 +1,89 @@
 (function($) {
     'use strict';
 
-    const DEFAULT_USER = {
-        email: 'user@alkewallet.com',
-        password: 'password123',
-        name: 'Matias Alfaro',
-        balance: 500000
+    const USUARIO_DEFECTO = {
+        correo: 'user@alkewallet.com',
+        contrasena: 'password123',
+        nombre: 'Matias Alfaro',
+        saldo: 500000
     };
 
-    const DEFAULT_CONTACTS = [
-        { name: 'Sofia Rodriguez', email: 'sofia@mail.com', bank: 'Banco de Chile', account: '123456789' },
-        { name: 'Lucas Silva', email: 'lucas@mail.com', bank: 'Banco Santander', account: '987654321' },
-        { name: 'Emilia Fuentes', email: 'emilia@mail.com', bank: 'Banco Estado', account: '456123789' },
-        { name: 'Mateo Gomez', email: 'mateo@mail.com', bank: 'BCI', account: '789456123' }
+    const CONTACTOS_DEFECTO = [
+        { nombre: 'Sofia Rodriguez', correo: 'sofia@mail.com', banco: 'Banco de Chile', cuenta: '123456789' },
+        { nombre: 'Lucas Silva', correo: 'lucas@mail.com', banco: 'Banco Santander', cuenta: '987654321' },
+        { nombre: 'Emilia Fuentes', correo: 'emilia@mail.com', banco: 'Banco Estado', cuenta: '456123789' },
+        { nombre: 'Mateo Gomez', correo: 'mateo@mail.com', banco: 'BCI', cuenta: '789456123' }
     ];
 
-    const DEFAULT_TRANSACTIONS = [
-        { date: '2026-06-24 14:32', type: 'deposito', description: 'Depósito de fondos', amount: 50000, status: 'Completado' },
-        { date: '2026-06-23 09:15', type: 'transferencia', description: 'Transferencia a Sofia Rodriguez', amount: 20000, status: 'Completado' }
+    const TRANSACCIONES_DEFECTO = [
+        { fecha: '2026-06-24 14:32', tipo: 'deposito', descripcion: 'Depósito de fondos', monto: 50000, estado: 'Completado' },
+        { fecha: '2026-06-23 09:15', tipo: 'transferencia', descripcion: 'Transferencia a Sofia Rodriguez', monto: 20000, estado: 'Completado' }
     ];
 
-    function initDatabase() {
-        if (!localStorage.getItem('alke_user')) {
-            localStorage.setItem('alke_user', JSON.stringify(DEFAULT_USER));
+    function inicializarBaseDatos() {
+        try {
+            const usuarioGuardado = localStorage.getItem('alke_usuario');
+            if (!usuarioGuardado || !JSON.parse(usuarioGuardado).correo) {
+                localStorage.setItem('alke_usuario', JSON.stringify(USUARIO_DEFECTO));
+            }
+        } catch (error) {
+            localStorage.setItem('alke_usuario', JSON.stringify(USUARIO_DEFECTO));
         }
-        if (!localStorage.getItem('alke_contacts')) {
-            localStorage.setItem('alke_contacts', JSON.stringify(DEFAULT_CONTACTS));
+        if (!localStorage.getItem('alke_contactos')) {
+            localStorage.setItem('alke_contactos', JSON.stringify(CONTACTOS_DEFECTO));
         }
-        if (!localStorage.getItem('alke_transactions')) {
-            localStorage.setItem('alke_transactions', JSON.stringify(DEFAULT_TRANSACTIONS));
+        if (!localStorage.getItem('alke_transacciones')) {
+            localStorage.setItem('alke_transacciones', JSON.stringify(TRANSACCIONES_DEFECTO));
         }
     }
 
-    initDatabase();
+    inicializarBaseDatos();
 
-    function checkAuth() {
-        const session = localStorage.getItem('alke_session');
-        const currentPage = window.location.pathname.split('/').pop();
-        if (!session && currentPage !== 'login.html' && currentPage !== 'index.html' && currentPage !== '') {
+    function verificarAutenticacion() {
+        if (window.location.protocol === 'file:') {
+            return;
+        }
+        const sesion = localStorage.getItem('alke_sesion');
+        const paginaActual = window.location.pathname.split('/').pop();
+        if (!sesion && paginaActual !== 'login.html' && paginaActual !== 'index.html' && paginaActual !== '') {
             window.location.href = 'login.html';
         }
     }
 
-    checkAuth();
+    verificarAutenticacion();
 
-    function formatCurrency(value) {
-        return new Intl.NumberFormat('es-CL', { style: 'currency', currency: 'CLP' }).format(value);
+    function formatearMoneda(valor) {
+        return new Intl.NumberFormat('es-CL', { style: 'currency', currency: 'CLP' }).format(valor);
     }
 
     $(document).ready(function() {
-        const user = JSON.parse(localStorage.getItem('alke_user'));
-        const contacts = JSON.parse(localStorage.getItem('alke_contacts')) || [];
-        const transactions = JSON.parse(localStorage.getItem('alke_transactions')) || [];
+        let usuario = USUARIO_DEFECTO;
+        let contactos = CONTACTOS_DEFECTO;
+        let transacciones = TRANSACCIONES_DEFECTO;
+
+        try {
+            const usuarioGuardado = localStorage.getItem('alke_usuario');
+            if (usuarioGuardado) usuario = JSON.parse(usuarioGuardado);
+            
+            const contactosGuardados = localStorage.getItem('alke_contactos');
+            if (contactosGuardados) contactos = JSON.parse(contactosGuardados);
+            
+            const transaccionesGuardadas = localStorage.getItem('alke_transacciones');
+            if (transaccionesGuardadas) transacciones = JSON.parse(transaccionesGuardadas);
+        } catch (error) {
+            localStorage.setItem('alke_usuario', JSON.stringify(USUARIO_DEFECTO));
+            localStorage.setItem('alke_contactos', JSON.stringify(CONTACTOS_DEFECTO));
+            localStorage.setItem('alke_transacciones', JSON.stringify(TRANSACCIONES_DEFECTO));
+        }
 
         if ($('#login-form').length) {
-            $('#login-form').on('submit', function(e) {
-                e.preventDefault();
-                const emailInput = $('#email').val();
-                const passwordInput = $('#password').val();
+            $('#login-form').on('submit', function(evento) {
+                evento.preventDefault();
+                const entradaEmail = $('#email').val();
+                const entradaContrasena = $('#password').val();
 
-                if (emailInput === user.email && passwordInput === user.password) {
-                    localStorage.setItem('alke_session', JSON.stringify({ email: user.email, name: user.name }));
+                if (entradaEmail === 'user@alkewallet.com' && entradaContrasena === 'password123') {
+                    localStorage.setItem('alke_sesion', JSON.stringify({ correo: 'user@alkewallet.com', nombre: 'Matias Alfaro' }));
                     window.location.href = 'menu.html';
                 } else {
                     $('#login-error').removeClass('d-none').hide().fadeIn(300);
@@ -69,194 +92,194 @@
         }
 
         if ($('#logout-btn').length) {
-            $('#logout-btn').on('click', function(e) {
-                e.preventDefault();
-                localStorage.removeItem('alke_session');
+            $('#logout-btn').on('click', function(evento) {
+                evento.preventDefault();
+                localStorage.removeItem('alke_sesion');
                 window.location.href = 'login.html';
             });
         }
 
         if ($('#user-name').length) {
-            const session = JSON.parse(localStorage.getItem('alke_session'));
-            if (session) {
-                $('#user-name').text(session.name);
+            const sesion = JSON.parse(localStorage.getItem('alke_sesion'));
+            if (sesion) {
+                $('#user-name').text(sesion.nombre);
             }
         }
 
         if ($('#balance-amount').length) {
-            $('#balance-amount').text(formatCurrency(user.balance));
+            $('#balance-amount').text(formatearMoneda(usuario.saldo));
         }
 
         if ($('#recent-transactions-list').length) {
-            const recent = transactions.slice(0, 3);
-            renderTransactionsList($('#recent-transactions-list'), recent);
+            const recientes = transacciones.slice(0, 3);
+            renderizarListaTransacciones($('#recent-transactions-list'), recientes);
         }
 
         if ($('#full-transactions-list').length) {
-            renderTransactionsList($('#full-transactions-list'), transactions);
+            renderizarListaTransacciones($('#full-transactions-list'), transacciones);
         }
 
         if ($('#deposit-form').length) {
-            $('#deposit-form').on('submit', function(e) {
-                e.preventDefault();
-                const amount = parseFloat($('#deposit-amount').val());
-                if (isNaN(amount) || amount <= 0) {
+            $('#deposit-form').on('submit', function(evento) {
+                evento.preventDefault();
+                const monto = parseFloat($('#deposit-amount').val());
+                if (isNaN(monto) || monto <= 0) {
                     alert('Por favor ingrese un monto válido.');
                     return;
                 }
 
-                user.balance += amount;
-                localStorage.setItem('alke_user', JSON.stringify(user));
+                usuario.saldo += monto;
+                localStorage.setItem('alke_usuario', JSON.stringify(usuario));
 
-                const newTx = {
-                    date: new Date().toISOString().slice(0, 16).replace('T', ' '),
-                    type: 'deposito',
-                    description: 'Depósito de fondos',
-                    amount: amount,
-                    status: 'Completado'
+                const nuevaTransaccion = {
+                    fecha: new Date().toISOString().slice(0, 16).replace('T', ' '),
+                    tipo: 'deposito',
+                    descripcion: 'Depósito de fondos',
+                    monto: monto,
+                    estado: 'Completado'
                 };
-                transactions.unshift(newTx);
-                localStorage.setItem('alke_transactions', JSON.stringify(transactions));
+                transacciones.unshift(nuevaTransaccion);
+                localStorage.setItem('alke_transacciones', JSON.stringify(transacciones));
 
-                $('#balance-amount').text(formatCurrency(user.balance));
+                $('#balance-amount').text(formatearMoneda(usuario.saldo));
                 $('#deposit-amount').val('');
 
-                const successModal = new bootstrap.Modal(document.getElementById('successModal'));
-                $('#modal-msg').text(`Se ha depositado con éxito ${formatCurrency(amount)} en tu cuenta.`);
-                successModal.show();
+                const modalExito = new bootstrap.Modal(document.getElementById('successModal'));
+                $('#modal-msg').text(`Se ha depositado con éxito ${formatearMoneda(monto)} en tu cuenta.`);
+                modalExito.show();
             });
         }
 
         if ($('#contact-search').length) {
-            const contactSources = contacts.map(c => ({
-                label: `${c.name} (${c.email})`,
-                value: c.name,
-                email: c.email,
-                bank: c.bank,
-                account: c.account
+            const fuentesContactos = contactos.map(contacto => ({
+                label: `${contacto.nombre} (${contacto.correo})`,
+                value: contacto.nombre,
+                correo: contacto.correo,
+                banco: contacto.banco,
+                cuenta: contacto.cuenta
             }));
 
             $('#contact-search').autocomplete({
-                source: contactSources,
-                select: function(event, ui) {
+                source: fuentesContactos,
+                select: function(evento, ui) {
                     $('#selected-contact-name').val(ui.item.value);
-                    $('#selected-contact-email').val(ui.item.email);
-                    $('#selected-contact-bank').val(ui.item.bank);
-                    $('#selected-contact-account').val(ui.item.account);
+                    $('#selected-contact-email').val(ui.item.correo);
+                    $('#selected-contact-bank').val(ui.item.banco);
+                    $('#selected-contact-account').val(ui.item.cuenta);
                     $('#contact-details-card').removeClass('d-none').hide().slideDown(300);
                 }
             });
         }
 
         if ($('#add-contact-form').length) {
-            $('#add-contact-form').on('submit', function(e) {
-                e.preventDefault();
-                const name = $('#new-name').val().trim();
-                const email = $('#new-email').val().trim();
-                const bank = $('#new-bank').val().trim();
-                const account = $('#new-account').val().trim();
+            $('#add-contact-form').on('submit', function(evento) {
+                evento.preventDefault();
+                const nombre = $('#new-name').val().trim();
+                const correo = $('#new-email').val().trim();
+                const banco = $('#new-bank').val().trim();
+                const cuenta = $('#new-account').val().trim();
 
-                if (!name || !email || !bank || !account) {
+                if (!nombre || !correo || !banco || !cuenta) {
                     alert('Todos los campos son obligatorios.');
                     return;
                 }
 
-                const newContact = { name, email, bank, account };
-                contacts.push(newContact);
-                localStorage.setItem('alke_contacts', JSON.stringify(contacts));
+                const nuevoContacto = { nombre, correo, banco, cuenta };
+                contactos.push(nuevoContacto);
+                localStorage.setItem('alke_contactos', JSON.stringify(contactos));
 
-                const addContactModal = bootstrap.Modal.getInstance(document.getElementById('addContactModal'));
-                addContactModal.hide();
+                const modalAgregarContacto = bootstrap.Modal.getInstance(document.getElementById('addContactModal'));
+                modalAgregarContacto.hide();
                 $('#add-contact-form')[0].reset();
 
-                const contactSources = contacts.map(c => ({
-                    label: `${c.name} (${c.email})`,
-                    value: c.name,
-                    email: c.email,
-                    bank: c.bank,
-                    account: c.account
+                const fuentesContactos = contactos.map(contacto => ({
+                    label: `${contacto.nombre} (${contacto.correo})`,
+                    value: contacto.nombre,
+                    correo: contacto.correo,
+                    banco: contacto.banco,
+                    cuenta: contacto.cuenta
                 }));
-                $('#contact-search').autocomplete('option', 'source', contactSources);
+                $('#contact-search').autocomplete('option', 'source', fuentesContactos);
 
                 alert('Contacto agregado con éxito.');
             });
         }
 
         if ($('#send-money-form').length) {
-            $('#send-money-form').on('submit', function(e) {
-                e.preventDefault();
-                const name = $('#selected-contact-name').val();
-                const amount = parseFloat($('#send-amount').val());
+            $('#send-money-form').on('submit', function(evento) {
+                evento.preventDefault();
+                const nombre = $('#selected-contact-name').val();
+                const monto = parseFloat($('#send-amount').val());
 
-                if (!name) {
+                if (!nombre) {
                     alert('Por favor, selecciona un contacto utilizando la búsqueda.');
                     return;
                 }
 
-                if (isNaN(amount) || amount <= 0) {
+                if (isNaN(monto) || monto <= 0) {
                     alert('Por favor ingrese un monto válido.');
                     return;
                 }
 
-                if (amount > user.balance) {
+                if (monto > usuario.saldo) {
                     alert('Saldo insuficiente para realizar esta transferencia.');
                     return;
                 }
 
-                user.balance -= amount;
-                localStorage.setItem('alke_user', JSON.stringify(user));
+                usuario.saldo -= monto;
+                localStorage.setItem('alke_usuario', JSON.stringify(usuario));
 
-                const newTx = {
-                    date: new Date().toISOString().slice(0, 16).replace('T', ' '),
-                    type: 'transferencia',
-                    description: `Transferencia a ${name}`,
-                    amount: amount,
-                    status: 'Completado'
+                const nuevaTransaccion = {
+                    fecha: new Date().toISOString().slice(0, 16).replace('T', ' '),
+                    tipo: 'transferencia',
+                    descripcion: `Transferencia a ${nombre}`,
+                    monto: monto,
+                    estado: 'Completado'
                 };
-                transactions.unshift(newTx);
-                localStorage.setItem('alke_transactions', JSON.stringify(transactions));
+                transacciones.unshift(nuevaTransaccion);
+                localStorage.setItem('alke_transacciones', JSON.stringify(transacciones));
 
-                $('#balance-amount').text(formatCurrency(user.balance));
+                $('#balance-amount').text(formatearMoneda(usuario.saldo));
                 $('#send-amount').val('');
                 $('#contact-search').val('');
                 $('#contact-details-card').slideUp(300);
 
-                const successModal = new bootstrap.Modal(document.getElementById('successModal'));
-                $('#modal-msg').text(`Se han transferido con éxito ${formatCurrency(amount)} a ${name}.`);
-                successModal.show();
+                const modalExito = new bootstrap.Modal(document.getElementById('successModal'));
+                $('#modal-msg').text(`Se han transferido con éxito ${formatearMoneda(monto)} a ${nombre}.`);
+                modalExito.show();
             });
         }
 
-        function renderTransactionsList(container, list) {
-            container.empty();
-            if (list.length === 0) {
-                container.append('<div class="text-center py-4 text-secondary">No hay transacciones registradas</div>');
+        function renderizarListaTransacciones(contenedor, lista) {
+            contenedor.empty();
+            if (lista.length === 0) {
+                contenedor.append('<div class="text-center py-4 text-secondary">No hay transacciones registradas</div>');
                 return;
             }
 
-            list.forEach(tx => {
-                const isDeposit = tx.type === 'deposito';
-                const sign = isDeposit ? '+' : '-';
-                const badgeClass = isDeposit ? 'badge-deposit' : 'badge-transfer';
-                const typeText = isDeposit ? 'Depósito' : 'Envío';
-                const itemHtml = `
+            lista.forEach(transaccion => {
+                const esDeposito = transaccion.tipo === 'deposito';
+                const signo = esDeposito ? '+' : '-';
+                const claseEtiqueta = esDeposito ? 'badge-deposit' : 'badge-transfer';
+                const textoTipo = esDeposito ? 'Depósito' : 'Envío';
+                const htmlElemento = `
                     <div class="transaction-item d-flex align-items-center justify-content-between">
                         <div>
                             <div class="d-flex align-items-center gap-2">
-                                <h6 class="mb-0 text-white">${tx.description}</h6>
-                                <span class="badge ${badgeClass} rounded-pill">${typeText}</span>
+                                <h6 class="mb-0 text-dark">${transaccion.descripcion}</h6>
+                                <span class="badge ${claseEtiqueta} rounded-pill">${textoTipo}</span>
                             </div>
-                            <small class="text-secondary">${tx.date}</small>
+                            <small class="text-secondary">${transaccion.fecha}</small>
                         </div>
                         <div class="text-end">
-                            <span class="fw-bold ${isDeposit ? 'text-success' : 'text-danger'}">
-                                ${sign} ${formatCurrency(tx.amount)}
+                            <span class="fw-bold ${esDeposito ? 'text-success' : 'text-danger'}">
+                                ${signo} ${formatearMoneda(transaccion.monto)}
                             </span>
-                            <div class="text-secondary small">${tx.status}</div>
+                            <div class="text-secondary small">${transaccion.estado}</div>
                         </div>
                     </div>
                 `;
-                container.append(itemHtml);
+                contenedor.append(htmlElemento);
             });
         }
     });
